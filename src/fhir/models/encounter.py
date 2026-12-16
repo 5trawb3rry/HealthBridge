@@ -9,19 +9,19 @@ class Encounter(BaseModel):
     model_config = ConfigDict(serialize_by_alias=True)
 
     resourceType: Literal["Encounter"] = Field(
-        default="Encounter", description="The type of the FHIR resource"
+        description="The type of the FHIR resource"
     )
     id: Optional[str] = Field(
         default=None, description="The logical id of the resource"
     )
     status: Literal[
         "planned",
+        "arrived",
+        "triaged",
         "in-progress",
-        "on-hold",
-        "discharged",
-        "completed",
+        "onleave",
+        "finished",
         "cancelled",
-        "discontinued",
         "entered-in-error",
         "unknown",
     ] = Field(description="The status of the encounter")
@@ -31,9 +31,9 @@ class Encounter(BaseModel):
     period: Optional[Period] = Field(
         default=None, description="The period during which the encounter occurred"
     )
-    class_: Optional[Coding] = Field(
-        default=None, alias="class", description="Classification of the encounter"
+    class_: Coding = Field(
+        alias="class", description="Classification of the encounter"
     )
-    type: Optional[CodeableConcept] = Field(
-        default=None, description="Specific type of the encounter"
+    type: Optional[list[CodeableConcept]] = Field(
+        default=None, description="Specific types of the encounter"
     )

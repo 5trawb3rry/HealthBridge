@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import BaseModel, Field
 
@@ -37,6 +37,21 @@ class CodeableConcept(BaseModel):
     )
     text: Optional[str] = Field(
         default=None, description="Plain text representation of the concept"
+    )
+
+
+class Quantity(BaseModel):
+    value: Optional[Union[int, float]] = Field(
+        default=None, description="Numerical value"
+    )
+    unit: Optional[str] = Field(
+        default=None, description="Unit representation"
+    )
+    system: Optional[str] = Field(
+        default=None, description="System that defines the unit"
+    )
+    code: Optional[str] = Field(
+        default=None, description="Coded form of the unit"
     )
 
 

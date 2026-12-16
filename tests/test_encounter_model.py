@@ -9,32 +9,48 @@ from src.fhir.resources.common import CodeableConcept, Coding, Period, Reference
     "status",
     [
         "planned",
+        "arrived",
+        "triaged",
         "in-progress",
-        "on-hold",
-        "discharged",
-        "completed",
+        "onleave",
+        "finished",
         "cancelled",
-        "discontinued",
         "entered-in-error",
         "unknown",
     ],
 )
 def test_encounter_accepts_fhir_r4_statuses(status):
-    encounter = Encounter(status=status)
+    encounter = Encounter.model_validate(
+        {
+            "resourceType": "Encounter",
+            "status": status,
+            "class": {"code": "AMB"},
+        }
+    )
 
     assert encounter.status == status
 
 
 def test_encounter_rejects_unsupported_status():
     with pytest.raises(ValidationError):
-        Encounter(status="scheduled")
+        Encounter.model_validate(
+            {
+                "resourceType": "Encounter",
+                "status": "scheduled",
+                "class": {"code": "AMB"},
+            }
+        )
 
 
 def test_encounter_validates_subject_and_period_as_common_models():
-    encounter = Encounter(
-        status="in-progress",
-        subject={"reference": "Patient/123"},
-        period={"start": "2026-12-15T10:00:00Z"},
+    encounter = Encounter.model_validate(
+        {
+            "resourceType": "Encounter",
+            "status": "in-progress",
+            "class": {"code": "AMB"},
+            "subject": {"reference": "Patient/123"},
+            "period": {"start": "2026-12-15T10:00:00Z"},
+        }
     )
 
     assert isinstance(encounter.subject, Reference)
@@ -46,32 +62,42 @@ def test_encounter_validates_subject_and_period_as_common_models():
 def test_encounter_model_validate_builds_nested_coding_models():
     encounter = Encounter.model_validate(
         {
+            "resourceType": "Encounter",
             "status": "in-progress",
             "class": {
                 "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
                 "code": "IMP",
             },
-            "type": {
-                "coding": [{"system": "http://snomed.info/sct", "code": "308335008"}],
-                "text": "Patient encounter procedure",
-            },
+            "type": [
+                {
+                    "coding": [
+                        {
+                            "system": "http://snomed.info/sct",
+                            "code": "308335008",
+                        }
+                    ],
+                    "text": "Patient encounter procedure",
+                }
+            ],
         }
     )
 
     assert isinstance(encounter.class_, Coding)
-    assert isinstance(encounter.type, CodeableConcept)
-    assert encounter.type.coding is not None
-    assert isinstance(encounter.type.coding[0], Coding)
+    assert encounter.type is not None
+    assert isinstance(encounter.type[0], CodeableConcept)
+    assert encounter.type[0].coding is not None
+    assert isinstance(encounter.type[0].coding[0], Coding)
     assert encounter.class_.code == "IMP"
-    assert encounter.type.text == "Patient encounter procedure"
+    assert encounter.type[0].text == "Patient encounter procedure"
 
 
 def test_encounter_model_dump_serializes_the_fhir_class_alias():
     encounter = Encounter.model_validate(
         {
-            "status": "completed",
+            "resourceType": "Encounter",
+            "status": "finished",
             "class": {"code": "AMB"},
-            "type": {"coding": [{"code": "consult"}]},
+            "type": [{"coding": [{"code": "consult"}]}],
         }
     )
 
@@ -79,4 +105,28 @@ def test_encounter_model_dump_serializes_the_fhir_class_alias():
 
     assert serialized["class"]["code"] == "AMB"
     assert "class_" not in serialized
-    assert serialized["type"]["coding"][0]["code"] == "consult"
+    assert serialized["type"][0]["coding"][0]["code"] == "consult"
+
+
+@pytest.mark.parametrize(
+    "encounter",
+    [
+        {"status": "finished", "class": {"code": "AMB"}},
+        {"resourceType": "Encounter", "status": "finished"},
+    ],
+)
+def test_encounter_requires_resource_type_and_class(encounter):
+    with pytest.raises(ValidationError):
+        Encounter.model_validate(encounter)
+
+
+def test_encounter_type_must_be_a_list():
+    with pytest.raises(ValidationError):
+        Encounter.model_validate(
+            {
+                "resourceType": "Encounter",
+                "status": "finished",
+                "class": {"code": "AMB"},
+                "type": {"text": "Consultation"},
+            }
+        )

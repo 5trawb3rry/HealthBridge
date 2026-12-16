@@ -5,6 +5,8 @@ from typing import Literal, Optional
 import json
 from pathlib import Path
 
+from src.fhir.resources.common import CodeableConcept
+
 
 _PATIENT_PATH = (
     Path(__file__).resolve().parents[3]
@@ -32,7 +34,7 @@ class Identifier(BaseModel):
     use: Optional[str] = Field(
         default=None, description="The purpose of this identifier"
     )
-    type: Optional[dict] = Field(
+    type: Optional[CodeableConcept] = Field(
         default=None, description="The type of identifier"
     )
     system: Optional[str] = Field(
@@ -45,7 +47,7 @@ class Identifier(BaseModel):
 
 class Patient(BaseModel):
     resourceType: Literal["Patient"] = Field(
-        default="Patient", description="The type of the FHIR resource"
+        description="The type of the FHIR resource"
     )
 
     identifier: Optional[list[Identifier]] = Field(
