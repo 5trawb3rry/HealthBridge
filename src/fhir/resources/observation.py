@@ -34,3 +34,6 @@ class Observation(BaseModel):
     valueQuantity: Optional[Quantity] = Field(
         default=None, description="A quantity value for the observation"
     )
+    valueString: Optional[str] = Field(
+        default=None, description="A string value for the observation"
+    )
