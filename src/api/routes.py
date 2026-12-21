@@ -15,7 +15,7 @@ class HL7MessageRequest(BaseModel):
     message: str
 
 
-@router.post("/hl7/parse")
+@router.post("/hl7/parse", tags=["HL7"])
 def parse_hl7_message(request: HL7MessageRequest) -> dict[str, Any]:
     try:
         return parse_message(request.message)
@@ -23,7 +23,7 @@ def parse_hl7_message(request: HL7MessageRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 
-@router.post("/hl7/convert")
+@router.post("/hl7/convert", tags=["HL7"])
 def convert_hl7_message(request: HL7MessageRequest) -> dict[str, Any]:
     try:
         parsed_message = parse_message(request.message)
@@ -33,7 +33,7 @@ def convert_hl7_message(request: HL7MessageRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 
-@router.post("/fhir/validate")
+@router.post("/fhir/validate", tags=["FHIR"])
 def validate_fhir_resource(resource: dict[str, Any]) -> dict[str, Any]:
     result = validate_resource(resource)
     validated_resource = result["resource"]

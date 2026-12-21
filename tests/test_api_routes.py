@@ -4,6 +4,7 @@ from src.api.routes import (
     parse_hl7_message,
     validate_fhir_resource,
 )
+from src.main import app
 
 
 HL7_MESSAGE = (
@@ -13,6 +14,19 @@ HL7_MESSAGE = (
     "PV1|1|I|WARD^101^A\n"
     "OBX|1|NM|GLU^Glucose||95|mg/dL|||N||F"
 )
+
+
+def test_root_redirects_to_swagger_docs():
+    route = next(
+        route
+        for route in app.routes
+        if getattr(route, "path", None) == "/"
+    )
+
+    response = route.endpoint()
+
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
 
 
 def test_parse_hl7_endpoint():
